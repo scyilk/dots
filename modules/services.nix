@@ -43,6 +43,12 @@
   services.gnome.gcr-ssh-agent.enable = false;
   security.polkit.enable = true;
 
+  # KeePassXC is installed per-user by home-manager, whose profile polkitd
+  # does not scan. Without a system-wide action file Quick Unlock fails with
+  # "Polkit authorization failed" (keepassxreboot/keepassxc#11316).
+  environment.etc."polkit-1/actions/org.keepassxc.KeePassXC.policy".source =
+    "${pkgs.keepassxc}/share/polkit-1/actions/org.keepassxc.KeePassXC.policy";
+
   virtualisation.podman.enable = true;
   virtualisation.libvirtd.enable = true;
   virtualisation.libvirtd.qemu.package = pkgs.qemu_full;
