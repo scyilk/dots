@@ -1,4 +1,4 @@
-{ pkgs, system, bedrock-on-linux, matcha, llm-agents, ... }:
+{ pkgs, system, unstable, bedrock-on-linux, matcha, llm-agents, ... }:
 let
   # All Yazi optional dependencies except zoxide.
   yaziOptionalDeps = with pkgs; [
@@ -18,7 +18,7 @@ in
   home.packages = with pkgs; [
     tor-browser
 
-    vesktop
+    unstable.vesktop
     telegram-desktop
     nheko
     (matcha.packages.${system}.default.overrideAttrs (old: {

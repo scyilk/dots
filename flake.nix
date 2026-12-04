@@ -29,7 +29,7 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak/v0.8.0";
   };
 
-  outputs = { nixpkgs, home-manager, bedrock-on-linux, matcha, llm-agents, nixvim, nix-flatpak, ... }:
+  outputs = { nixpkgs, nixpkgs-unstable, home-manager, bedrock-on-linux, matcha, llm-agents, nixvim, nix-flatpak, ... }:
     let
       system = "x86_64-linux";
       username = "scyilk";
@@ -37,6 +37,7 @@
 
       lib = nixpkgs.lib;
       shellPkgs = nixpkgs.legacyPackages.${system};
+      unstable = nixpkgs-unstable.legacyPackages.${system};
 
       # CLI-only home-manager profile: the shell setup from ./home without any
       # desktop packages, used by the `shell` devShell below.
@@ -74,7 +75,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "backup";
-            home-manager.extraSpecialArgs = { inherit system username hostname bedrock-on-linux matcha llm-agents nixvim; };
+            home-manager.extraSpecialArgs = { inherit system username hostname bedrock-on-linux matcha llm-agents nixvim unstable; };
             home-manager.sharedModules = [ nix-flatpak.homeManagerModules.nix-flatpak ];
             home-manager.users.${username} = import ./home;
           }
