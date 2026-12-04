@@ -52,6 +52,9 @@
   virtualisation.podman.enable = true;
   virtualisation.libvirtd.enable = true;
   virtualisation.libvirtd.qemu.package = pkgs.qemu_full;
+  # Emulated TPM 2.0 for guests; puts swtpm on libvirtd's PATH so
+  # virt-manager's "TPM" device works without further config.
+  virtualisation.libvirtd.qemu.swtpm.enable = true;
 
   programs.virt-manager.enable = true;
   programs.steam.enable = true;
