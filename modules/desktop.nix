@@ -41,5 +41,10 @@
     MOZ_ENABLE_WAYLAND = "1";
     WLR_NO_HARDWARE_CURSORS = "1";
     SWAY_UNSUPPORTED_GPU = "1";
+    # The panel is wired to the Intel iGPU. Keep wlroots off the NVIDIA render
+    # node: NVIDIA is either PRIME-offloaded per app, or bound to vfio-pci for
+    # the VM. Without this Sway opens renderD129 and hangs when the GPU is
+    # detached.
+    WLR_DRM_DEVICES = "/dev/dri/by-path/pci-0000:00:02.0-card";
   };
 }

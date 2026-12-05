@@ -29,8 +29,15 @@ in
       "intel_iommu=on"
       "iommu=pt"
       "vfio-pci.ids=10de:1f95,10de:10fa"
+      # Keep the dGPU in D0 while vfio-pci owns it.  Without this the GPU sits
+      # in D3cold and vfio-pci loops on "not ready after resume", freezing the
+      # boot/display.
+      "vfio-pci.disable_idle_d3=1"
     ];
     boot.initrd.kernelModules = [ "vfio_pci" "vfio_iommu_type1" "vfio" ];
+    # Keep the NVIDIA driver from probing a device owned by vfio-pci; its
+    # failed probes wake/reset the GPU and cause the same resume loop.
+    boot.blacklistedKernelModules = [ "nvidia" "nvidia_drm" "nvidia_modeset" "nvidia_uvm" ];
   };
 
   virtualisation.libvirtd.hooks.qemu.vfio-guard = vfioGuard;
