@@ -1,4 +1,4 @@
-{ pkgs, username, ... }:
+{ pkgs, username, unstable, ... }:
 {
   networking.networkmanager.enable = true;
   networking.firewall.enable = true;
@@ -57,8 +57,9 @@
   virtualisation.libvirtd.qemu.swtpm.enable = true;
   # virtiofsd: libvirt discovers it through /var/lib/qemu/vhost-user, which the
   # module builds from this list. Enables virt-manager's "VirtIOFS" filesystem
-  # driver (shared folders for guests).
-  virtualisation.libvirtd.qemu.vhostUserPackages = [ pkgs.virtiofsd ];
+  # driver (shared folders for guests). 1.14.0 carries the vm-memory fix for
+  # the IVSHMEM + virtiofs crash (virtiofsd #96).
+  virtualisation.libvirtd.qemu.vhostUserPackages = [ unstable.virtiofsd ];
 
   programs.virt-manager.enable = true;
   programs.steam.enable = true;

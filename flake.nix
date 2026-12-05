@@ -66,7 +66,7 @@
         shellHome.sessionVariables;
     in {
       nixosConfigurations.${hostname} = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit system username hostname; };
+        specialArgs = { inherit system username hostname unstable; };
         modules = [
           { nixpkgs.hostPlatform = system; }
           ./hosts/dell-g3-3500
