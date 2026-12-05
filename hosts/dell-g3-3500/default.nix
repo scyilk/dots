@@ -8,6 +8,7 @@
     ../../modules/desktop.nix
     ../../modules/services.nix
     ../../modules/looking-glass.nix
+    ../../modules/vfio.nix
     ../../modules/packages.nix
     ../../modules/users.nix
   ];
