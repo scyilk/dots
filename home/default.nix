@@ -2,6 +2,7 @@
 {
   imports = [
     ./packages.nix
+    ./looking-glass.nix
     ./flatpaks.nix
     ./shell.nix
     ./sway.nix

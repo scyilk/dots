@@ -7,6 +7,7 @@
     ../../modules/hardware.nix
     ../../modules/desktop.nix
     ../../modules/services.nix
+    ../../modules/looking-glass.nix
     ../../modules/packages.nix
     ../../modules/users.nix
   ];
