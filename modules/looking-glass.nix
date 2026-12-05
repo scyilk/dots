@@ -2,60 +2,44 @@
 
 let
   # 1440p SDR (and the guest's 1080p panel) fit in 64 MiB.  Must match the
-  # memory-backend-file size in the libvirt hook below and kvmfr's
+  # memory-backend-file size in the win11 domain XML and kvmfr's
   # static_size_mb.
   shmSizeMiB = 64;
 
-  # libvirt passes the domain XML on stdin for the "prepare" action.  Add the
-  # IVSHMEM device here instead of hand-editing the win11 domain, so the VM
-  # keeps working after virt-manager rewrites its XML.
-  qemuHook = pkgs.writeScript "looking-glass-qemu-hook" ''
-    #!${pkgs.python3.interpreter}
-    import os
-    import stat
-    import subprocess
-    import sys
-    import xml.etree.ElementTree as ET
+  # libvirt 12 ignores a hook's stdout on the start/prepare path, so the
+  # IVSHMEM device lives in the win11 domain XML (<qemu:commandline>).  This
+  # hook's only job is to make sure /dev/kvmfr0 exists before QEMU opens it;
+  # otherwise QEMU would create a regular file in its place.
+  kvmfrHook = pkgs.writeShellScript "looking-glass-kvmfr-hook" ''
+    if [ "$1" != "win11" ] || [ "$2" != "prepare" ]; then
+      exit 0
+    fi
 
-    QEMU_NS = "http://libvirt.org/schemas/domain/qemu/1.0"
-    DOMAIN = "win11"
-    SHM_SIZE = ${toString shmSizeMiB} * 1024 * 1024
+    # Drain the domain XML libvirt writes to stdin.
+    cat > /dev/null
 
-    if len(sys.argv) < 3 or sys.argv[1] != DOMAIN or sys.argv[2] != "prepare":
-        sys.exit(0)
+    if [ -c /dev/kvmfr0 ]; then
+      exit 0
+    fi
 
-    xml = sys.stdin.read()
+    if [ -e /dev/kvmfr0 ]; then
+      # Left behind by a start that ran before the module was loaded.
+      rm -f /dev/kvmfr0
+    fi
 
-    # A nixos-rebuild switch does not load newly added kernel modules, so make
-    # sure the device exists before QEMU creates a regular file in its place.
-    if os.path.exists("/dev/kvmfr0") and not stat.S_ISCHR(
-            os.stat("/dev/kvmfr0").st_mode):
-        os.unlink("/dev/kvmfr0")
-    subprocess.run(
-        ["${pkgs.kmod}/bin/modprobe", "kvmfr"],
-        check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    kernel=$(${pkgs.coreutils}/bin/uname -r)
+    for tree in /run/booted-system /run/current-system; do
+      modules="$tree/kernel-modules/lib/modules"
+      if [ -e "$modules/$kernel/kernel/drivers/misc/kvmfr.ko" ]; then
+        MODULE_DIR="$modules" ${pkgs.kmod}/bin/modprobe kvmfr
+        break
+      fi
+    done
 
-    ET.register_namespace("qemu", QEMU_NS)
-    root = ET.fromstring(xml)
-
-    # Already carrying the device (e.g. hand-edited XML): leave it untouched.
-    for cmdline in root.findall(f"{{{QEMU_NS}}}commandline"):
-        for arg in cmdline.findall(f"{{{QEMU_NS}}}arg"):
-            if "/dev/kvmfr0" in (arg.get("value") or ""):
-                sys.stdout.write(xml)
-                sys.exit(0)
-
-    cmdline = ET.SubElement(root, f"{{{QEMU_NS}}}commandline")
-    for value in (
-        "-object",
-        '{"qom-type":"memory-backend-file","id":"looking-glass",'
-        '"mem-path":"/dev/kvmfr0","size":%d,"share":true}' % SHM_SIZE,
-        "-device",
-        '{"driver":"ivshmem-plain","id":"shmem0","memdev":"looking-glass"}',
-    ):
-        ET.SubElement(cmdline, f"{{{QEMU_NS}}}arg", {"value": value})
-
-    sys.stdout.write(ET.tostring(root, encoding="unicode"))
+    if [ ! -c /dev/kvmfr0 ]; then
+      echo "Looking Glass: /dev/kvmfr0 missing, refusing to start win11" >&2
+      exit 1
+    fi
   '';
 in
 {
@@ -83,5 +67,9 @@ in
     ]
   '';
 
-  virtualisation.libvirtd.hooks.qemu.looking-glass = qemuHook;
+  # NixOS marks libvirtd X-RestartIfChanged=false, so after the first switch
+  # the hook is only installed once libvirtd restarts (or on reboot).  The
+  # hook is required because NixOS' modprobe prefers /run/booted-system and
+  # would otherwise miss a module added by the switch.
+  virtualisation.libvirtd.hooks.qemu.looking-glass = kvmfrHook;
 }
