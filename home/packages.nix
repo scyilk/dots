@@ -1,5 +1,29 @@
 { pkgs, system, unstable, bedrock-on-linux, matcha, llm-agents, oneclient, ... }:
 let
+  # OneClient's FHS does not expose system libraries to the game JVM:
+  # AppRun's LD_LIBRARY_PATH is AppImage-relative and is stripped before the
+  # JVM is spawned, and Nix glibc has no system ld.so.cache. Keep the driver
+  # and audio paths in the environment so the game can dlopen libGL and the
+  # OpenAL backends.
+  oneclientPkg = oneclient.packages.${system}.default;
+  oneclientLdLibraryPath = [
+    "/run/opengl-driver/lib"
+    "${pkgs.libglvnd}/lib"
+    "${pkgs.stdenv.cc.cc.lib}/lib"
+    "${pkgs.alsa-lib}/lib"
+    "${pkgs.libpulseaudio}/lib"
+    "${pkgs.pipewire}/lib"
+  ];
+  oneclientWrapped = pkgs.symlinkJoin {
+    name = "oneclient-${oneclientPkg.version}-wrapped";
+    paths = [ oneclientPkg ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/oneclient \
+        --prefix LD_LIBRARY_PATH : "${builtins.concatStringsSep ":" oneclientLdLibraryPath}"
+    '';
+  };
+
   # All Yazi optional dependencies except zoxide.
   yaziOptionalDeps = with pkgs; [
     jq
@@ -101,7 +125,7 @@ in
     snapshot
 
     bedrock-on-linux.packages.${system}.default
-    oneclient.packages.${system}.default
+    oneclientWrapped
 
     devenv
   ];
