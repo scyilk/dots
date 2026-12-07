@@ -1,4 +1,4 @@
-{ pkgs, system, unstable, bedrock-on-linux, matcha, llm-agents, ... }:
+{ pkgs, system, unstable, bedrock-on-linux, matcha, llm-agents, oneclient, ... }:
 let
   # All Yazi optional dependencies except zoxide.
   yaziOptionalDeps = with pkgs; [
@@ -101,6 +101,7 @@ in
     snapshot
 
     bedrock-on-linux.packages.${system}.default
+    oneclient.packages.${system}.default
 
     devenv
   ];

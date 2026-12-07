@@ -27,9 +27,13 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak/v0.8.0";
+    oneclient = {
+      url = "github:Polyfrost/OneLauncher";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
-  outputs = { nixpkgs, nixpkgs-unstable, home-manager, bedrock-on-linux, matcha, llm-agents, nixvim, nix-flatpak, ... }:
+  outputs = { nixpkgs, nixpkgs-unstable, home-manager, bedrock-on-linux, matcha, llm-agents, nixvim, nix-flatpak, oneclient, ... }:
     let
       system = "x86_64-linux";
       username = "scyilk";
@@ -75,7 +79,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "backup";
-            home-manager.extraSpecialArgs = { inherit system username hostname bedrock-on-linux matcha llm-agents nixvim unstable; };
+            home-manager.extraSpecialArgs = { inherit system username hostname bedrock-on-linux matcha llm-agents nixvim unstable oneclient; };
             home-manager.sharedModules = [ nix-flatpak.homeManagerModules.nix-flatpak ];
             home-manager.users.${username} = import ./home;
           }

@@ -315,6 +315,26 @@
         "type": "github"
       }
     },
+    "oneclient": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796656570,
+        "narHash": "sha256-LdsE9br9PpH63hE/nr79Cy+cmYhHXvS3poRHTscMhRM=",
+        "owner": "Polyfrost",
+        "repo": "OneLauncher",
+        "rev": "1f180eedb93d1f43d1167a23710de669166c035e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Polyfrost",
+        "repo": "OneLauncher",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "bedrock-on-linux": "bedrock-on-linux",
@@ -324,7 +344,8 @@
         "nix-flatpak": "nix-flatpak",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": "nixpkgs-unstable",
-        "nixvim": "nixvim"
+        "nixvim": "nixvim",
+        "oneclient": "oneclient"
       }
     },
     "systems": {
