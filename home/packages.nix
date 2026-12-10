@@ -1,4 +1,4 @@
-{ pkgs, system, unstable, bedrock-on-linux, matcha, llm-agents, oneclient, ... }:
+{ pkgs, system, unstable, bedrock-on-linux, llm-agents, oneclient, ... }:
 let
   # OneClient's FHS does not expose system libraries to the game JVM:
   # AppRun's LD_LIBRARY_PATH is AppImage-relative and is stripped before the
@@ -45,15 +45,6 @@ in
     unstable.vesktop
     telegram-desktop
     nheko
-    (matcha.packages.${system}.default.overrideAttrs (old: {
-      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.git ];
-      checkPhase = ''
-        runHook preCheck
-        export HOME=$(mktemp -d)
-        go test $(go list ./... | grep -v '/tests/integration')
-        runHook postCheck
-      '';
-    }))
 
     mpv
     obs-studio
