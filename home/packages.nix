@@ -3,12 +3,16 @@ let
   # OneClient's FHS does not expose system libraries to the game JVM:
   # AppRun's LD_LIBRARY_PATH is AppImage-relative and is stripped before the
   # JVM is spawned, and Nix glibc has no system ld.so.cache. Keep the driver
-  # and audio paths in the environment so the game can dlopen libGL and the
-  # OpenAL backends.
+  # and audio paths in the environment so the game can dlopen libGL, libvulkan
+  # and the OpenAL backends.  The Vulkan loader is not in
+  # /run/opengl-driver/lib (that only holds the ICDs), so it comes from
+  # nixpkgs' vulkan-loader, which is patched to read
+  # /run/opengl-driver/share/vulkan/icd.d (nvidia_icd.json included).
   oneclientPkg = oneclient.packages.${system}.default;
   oneclientLdLibraryPath = [
     "/run/opengl-driver/lib"
     "${pkgs.libglvnd}/lib"
+    "${pkgs.vulkan-loader}/lib"
     "${pkgs.stdenv.cc.cc.lib}/lib"
     "${pkgs.alsa-lib}/lib"
     "${pkgs.libpulseaudio}/lib"
