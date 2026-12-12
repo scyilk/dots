@@ -17,6 +17,20 @@ let
     "${pkgs.alsa-lib}/lib"
     "${pkgs.libpulseaudio}/lib"
     "${pkgs.pipewire}/lib"
+    # Minecraft's GLFW (3.5.0-dev) dlopens the X11 stack instead of linking
+    # it, and the FHS environment has no ld.so.cache to fall back on. Without
+    # libXcursor the X11 backend cannot install the invisible cursor used to
+    # grab the mouse ("X11: Standard cursor shape unavailable"), so the game
+    # keeps the pointer visible and it drifts with the camera. PrismLauncher
+    # carries these same paths in its wrapper.
+    "${pkgs.libx11}/lib"
+    "${pkgs.libxcursor}/lib"
+    "${pkgs.libxext}/lib"
+    "${pkgs.libxi}/lib"
+    "${pkgs.libxinerama}/lib"
+    "${pkgs.libxrandr}/lib"
+    "${pkgs.libxrender}/lib"
+    "${pkgs.libxxf86vm}/lib"
   ];
   oneclientWrapped = pkgs.symlinkJoin {
     name = "oneclient-${oneclientPkg.version}-wrapped";
