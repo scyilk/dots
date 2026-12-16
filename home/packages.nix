@@ -22,7 +22,7 @@ let
     # libXcursor the X11 backend cannot install the invisible cursor used to
     # grab the mouse ("X11: Standard cursor shape unavailable"), so the game
     # keeps the pointer visible and it drifts with the camera. PrismLauncher
-    # carries these same paths in its wrapper.
+    # gets the same paths via additionalLibs below.
     "${pkgs.libx11}/lib"
     "${pkgs.libxcursor}/lib"
     "${pkgs.libxext}/lib"
@@ -123,7 +123,24 @@ in
     udiskie
     adwaita-icon-theme
 
-    prismlauncher
+    # SDL3 (bundled with Minecraft) dlopens this X11/Wayland stack instead of
+    # linking it, and nixpkgs' PrismLauncher wrapper omits these libraries.
+    # Without libXi, SDL's XInput2 init fails and relative mouse mode is
+    # rejected ("That operation is not supported"), so the cursor is never
+    # grabbed on XWayland (MC-312114). libxkbcommon/libdecor are needed if
+    # SDL is switched to its native Wayland backend.
+    (prismlauncher.override {
+      additionalLibs = with pkgs; [
+        libxi
+        libxfixes
+        libxinerama
+        libxrender
+        libxtst
+        libxscrnsaver
+        libxkbcommon
+        libdecor
+      ];
+    })
     mangohud
     gamemode
 
